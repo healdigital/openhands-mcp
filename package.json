@@ -1,0 +1,37 @@
+{
+  "name": "@healdigital/openhands-mcp",
+  "version": "0.1.0",
+  "description": "MCP server wrapping the OpenHands REST API. Lets MCP-aware agents delegate software-engineering tasks to a self-hosted OpenHands instance.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "openhands-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/healdigital/openhands-mcp.git"
+  }
+}
