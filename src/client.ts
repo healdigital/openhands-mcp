@@ -1,10 +1,22 @@
 // Thin client over the OpenHands V1 REST API. Auth model: optional HTTP Basic
-// (for Traefik-fronted deployments) — the OpenHands server itself has no native
-// API auth, so always bind it to a private network or front it with BasicAuth.
+// (for Traefik-fronted deployments using BasicAuth) and/or Cloudflare Access
+// service token (for deployments behind CF Access). The OpenHands server
+// itself has no native API auth — always bind it to a private network or
+// front it with one of the above.
+//
+// Also forwards the X-Session-API-Key header if provided (OpenHands master
+// API key from the `.keys` file in the container volume).
+
+export interface CfAccessServiceToken {
+  clientId: string;
+  clientSecret: string;
+}
 
 export interface OpenHandsClientConfig {
   baseUrl: string;
   basicAuth?: { user: string; password: string };
+  cfAccess?: CfAccessServiceToken;
+  sessionApiKey?: string;
   timeoutMs?: number;
 }
 
@@ -23,6 +35,8 @@ export class OpenHandsError extends Error {
 export class OpenHandsClient {
   private readonly baseUrl: string;
   private readonly authHeader?: string;
+  private readonly cfAccess?: CfAccessServiceToken;
+  private readonly sessionApiKey?: string;
   private readonly timeoutMs: number;
 
   constructor(cfg: OpenHandsClientConfig) {
@@ -35,6 +49,8 @@ export class OpenHandsClient {
       ).toString("base64");
       this.authHeader = `Basic ${encoded}`;
     }
+    this.cfAccess = cfg.cfAccess;
+    this.sessionApiKey = cfg.sessionApiKey;
   }
 
   private async request<T = unknown>(
@@ -60,6 +76,15 @@ export class OpenHandsClient {
           "content-type": "application/json",
           accept: "application/json",
           ...(this.authHeader ? { authorization: this.authHeader } : {}),
+          ...(this.cfAccess
+            ? {
+                "CF-Access-Client-Id": this.cfAccess.clientId,
+                "CF-Access-Client-Secret": this.cfAccess.clientSecret,
+              }
+            : {}),
+          ...(this.sessionApiKey
+            ? { "X-Session-API-Key": this.sessionApiKey }
+            : {}),
         },
         body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
       });

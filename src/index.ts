@@ -17,10 +17,24 @@ function readConfig() {
         "or https://openhands.heal-digital.com via Cloudflare).",
     );
   }
+
+  // Optional HTTP BasicAuth (Traefik-fronted deployments without CF Access)
   const user = process.env.OPENHANDS_BASIC_USER;
   const password = process.env.OPENHANDS_BASIC_PASSWORD;
   const basicAuth = user && password ? { user, password } : undefined;
-  return { baseUrl, basicAuth };
+
+  // Optional Cloudflare Access Service Token (deployments behind CF Access)
+  const cfClientId = process.env.CF_ACCESS_CLIENT_ID;
+  const cfClientSecret = process.env.CF_ACCESS_CLIENT_SECRET;
+  const cfAccess =
+    cfClientId && cfClientSecret
+      ? { clientId: cfClientId, clientSecret: cfClientSecret }
+      : undefined;
+
+  // Optional OpenHands master session API key (for /api/v1/* endpoints)
+  const sessionApiKey = process.env.OPENHANDS_SESSION_API_KEY;
+
+  return { baseUrl, basicAuth, cfAccess, sessionApiKey };
 }
 
 function toError(err: unknown): { isError: true; content: Array<{ type: "text"; text: string }> } {
@@ -212,8 +226,15 @@ async function main() {
   await server.connect(transport);
 
   // Log to stderr — stdout is reserved for MCP protocol frames.
+  const authModes = [
+    cfg.basicAuth && "basicAuth",
+    cfg.cfAccess && "cfAccess",
+    cfg.sessionApiKey && "sessionApiKey",
+  ]
+    .filter(Boolean)
+    .join("+") || "none";
   process.stderr.write(
-    `[openhands-mcp] connected, base=${cfg.baseUrl} basicAuth=${cfg.basicAuth ? "yes" : "no"}\n`,
+    `[openhands-mcp] connected, base=${cfg.baseUrl} auth=${authModes}\n`,
   );
 }
 

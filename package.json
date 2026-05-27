@@ -1,7 +1,7 @@
 {
   "name": "@healdigital/openhands-mcp",
-  "version": "0.1.0",
-  "description": "MCP server wrapping the OpenHands REST API. Lets MCP-aware agents delegate software-engineering tasks to a self-hosted OpenHands instance.",
+  "version": "0.2.0",
+  "description": "MCP server wrapping the OpenHands REST API. Supports HTTP BasicAuth, Cloudflare Access Service Tokens, and OpenHands session API key. Lets MCP-aware agents delegate software-engineering tasks to a self-hosted OpenHands instance.",
   "license": "MIT",
   "type": "module",
   "bin": {
