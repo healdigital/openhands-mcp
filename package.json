@@ -1,6 +1,6 @@
 {
   "name": "@healdigital/openhands-mcp",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "MCP server wrapping the OpenHands REST API. Supports HTTP BasicAuth, Cloudflare Access Service Tokens, and OpenHands session API key. Lets MCP-aware agents delegate software-engineering tasks to a self-hosted OpenHands instance.",
   "license": "MIT",
   "type": "module",
@@ -17,8 +17,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsc --watch",
-    "smoke": "node scripts/smoke.mjs",
-    "prepare": "tsc || true"
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.4",
